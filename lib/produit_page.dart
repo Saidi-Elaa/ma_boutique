@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'decor.dart';
-import 'panier.dart';
-import 'panier_page.dart';
 
 class ProduitPage extends StatefulWidget {
   const ProduitPage({
@@ -26,23 +24,9 @@ class _ProduitPageState extends State<ProduitPage> {
   int quantite = 1;
 
   void ajouterAuPanier() {
-    final ajoute = ajouterArticle(
-      Article(
-        titre: widget.titre,
-        prix: widget.prix,
-        image: widget.image,
-        stock: widget.stock,
-        quantite: quantite,
-      ),
-    );
-
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          ajoute
-              ? '$quantite × ${widget.titre} ajouté(s) au panier'
-              : 'Stock insuffisant',
-        ),
+        content: Text('$quantite × ${widget.titre} ajouté(s) au panier'),
       ),
     );
   }
@@ -52,10 +36,7 @@ class _ProduitPageState extends State<ProduitPage> {
     final total = quantite * widget.prix;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Produit'),
-        actions: const [BoutonPanier()],
-      ),
+      appBar: AppBar(title: const Text('Produit')),
       body: PageBoutique(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

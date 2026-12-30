@@ -4,8 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'apropos_page.dart';
 import 'decor.dart';
 import 'login_page.dart';
-import 'panier.dart';
-import 'panier_page.dart';
 import 'produits_page.dart';
 
 class MyDrawer extends StatelessWidget {
@@ -26,7 +24,6 @@ class MyDrawer extends StatelessWidget {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('connecte');
     await prefs.remove('nom');
-    panier.clear();
 
     navigator.pushReplacement(
       MaterialPageRoute(builder: (context) => const LoginPage()),
@@ -66,11 +63,6 @@ class MyDrawer extends StatelessWidget {
             leading: const Icon(Icons.shopping_bag_outlined),
             title: const Text('Produits'),
             onTap: () => ouvrir(context, const ProduitsPage()),
-          ),
-          ListTile(
-            leading: const Icon(Icons.shopping_cart_outlined),
-            title: const Text('Panier'),
-            onTap: () => ouvrir(context, const PanierPage()),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),

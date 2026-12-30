@@ -2,17 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'api.dart';
 import 'decor.dart';
-import 'panier_page.dart';
 import 'produit_page.dart';
-
-// Le nom de chaque catégorie dans l'API, et son nom en français.
-const categories = {
-  'tout': 'Tout',
-  'beauty': 'Maquillage',
-  'fragrances': 'Parfums',
-  'groceries': 'Alimentation',
-  'furniture': 'Meubles',
-};
 
 class ProduitsPage extends StatefulWidget {
   const ProduitsPage({super.key});
@@ -22,8 +12,8 @@ class ProduitsPage extends StatefulWidget {
 }
 
 class _ProduitsPageState extends State<ProduitsPage> {
+  final rechercheController = TextEditingController();
   late Future<List<dynamic>> produits;
-  String categorie = 'tout';
 
   @override
   void initState() {
@@ -32,99 +22,74 @@ class _ProduitsPageState extends State<ProduitsPage> {
     produits = chargerProduits();
   }
 
-  // Bonus : relance le téléchargement.
-  Future<void> recharger() async {
+  @override
+  void dispose() {
+    rechercheController.dispose();
+    super.dispose();
+  }
+
+  // Bonus : lance la recherche. Un champ vide remontre les 20 produits.
+  void rechercher() {
+    final texte = rechercheController.text.trim();
     setState(() {
-      produits = chargerProduits();
+      produits = texte.isEmpty ? chargerProduits() : chercherProduits(texte);
     });
-    try {
-      await produits;
-    } catch (erreur) {
-      // Le FutureBuilder affiche déjà le message d'erreur.
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Produits'),
-        actions: const [BoutonPanier()],
-      ),
+      appBar: AppBar(title: const Text('Produits')),
       body: PageBoutique(
-        child: FutureBuilder<List<dynamic>>(
-          future: produits,
-          builder: (context, snapshot) {
-            // 1. La liste est arrivée.
-            if (snapshot.hasData) {
-              return Column(
-                children: [
-                  construireCategories(),
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: recharger,
-                      child: construireListe(filtrer(snapshot.data!)),
-                    ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: TextField(
+                controller: rechercheController,
+                // La touche Entrée lance la recherche.
+                onSubmitted: (texte) => rechercher(),
+                decoration: InputDecoration(
+                  labelText: 'Rechercher un produit',
+                  suffixIcon: IconButton(
+                    tooltip: 'Rechercher',
+                    icon: const Icon(Icons.search),
+                    onPressed: rechercher,
                   ),
-                ],
-              );
-            }
-            // 2. Le téléchargement est en cours.
-            if (snapshot.connectionState != ConnectionState.done) {
-              return const CircularProgressIndicator();
-            }
-            // 3. Il y a eu une erreur.
-            return Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text('Impossible de charger les produits.'),
-                const SizedBox(height: 16),
-                FilledButton(
-                  onPressed: recharger,
-                  child: const Text('Réessayer'),
                 ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  // Garde seulement les produits de la catégorie choisie.
-  List<dynamic> filtrer(List<dynamic> liste) {
-    if (categorie == 'tout') return liste;
-    return liste.where((p) => p['category'] == categorie).toList();
-  }
-
-  // Un bouton par catégorie.
-  Widget construireCategories() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        alignment: WrapAlignment.center,
-        children: [
-          for (final c in categories.entries)
-            ChoiceChip(
-              label: Text(c.value),
-              selected: categorie == c.key,
-              showCheckmark: false,
-              backgroundColor: Colors.white,
-              selectedColor: rose,
-              side: const BorderSide(color: rose),
-              shape: const StadiumBorder(),
-              onSelected: (choisi) => setState(() => categorie = c.key),
+              ),
             ),
-        ],
+            Expanded(
+              child: FutureBuilder<List<dynamic>>(
+                future: produits,
+                builder: (context, snapshot) {
+                  // 1. Le téléchargement est en cours.
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  // 2. Il y a eu une erreur.
+                  if (snapshot.hasError) {
+                    return const Center(
+                      child: Text('Impossible de charger les produits.'),
+                    );
+                  }
+                  // 3. La liste est arrivée.
+                  final liste = snapshot.data!;
+                  if (liste.isEmpty) {
+                    return const Center(child: Text('Aucun produit trouvé.'));
+                  }
+                  return construireListe(liste);
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget construireListe(List<dynamic> liste) {
     return ListView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       itemCount: liste.length,
       itemBuilder: (context, index) {

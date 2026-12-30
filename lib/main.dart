@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,14 +25,6 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Ma Boutique',
       debugShowCheckedModeBanner: false,
-      // Permet de tirer la liste avec la souris dans Chrome.
-      scrollBehavior: const MaterialScrollBehavior().copyWith(
-        dragDevices: {
-          PointerDeviceKind.touch,
-          PointerDeviceKind.mouse,
-          PointerDeviceKind.trackpad,
-        },
-      ),
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: framboise,

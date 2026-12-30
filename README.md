@@ -12,9 +12,7 @@ Application Flutter de l'examen TP de développement mobile.
 - Accueil avec un tiroir, et page À propos
 - Liste de 20 produits chargée depuis l'API DummyJSON
 - Détail d'un produit, avec quantité et total
-- Produits triés par catégorie
-- Panier avec les articles ajoutés et le total
-- Bonus : note de chaque produit, et liste à tirer vers le bas pour la recharger
+- Bonus : recherche de produits, et note de chaque produit avec une étoile
 
 ## Lancer l'application
 
